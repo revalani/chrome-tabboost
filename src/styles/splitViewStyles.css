@@ -1,0 +1,617 @@
+/* splitViewStyles.css - 分屏模式样式 */
+
+/* 分屏容器样式 */
+#tabboost-split-view-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10000;
+  background-color: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+  /* 使用硬件加速，减少重绘 */
+  transform: translateZ(0);
+  will-change: opacity, transform;
+}
+
+/* 使用CSS类控制显示状态，避免直接操作style属性 */
+.tabboost-initially-hidden {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.tabboost-visible {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.3s,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 分屏内容容器 - 新增以优化结构 */
+#tabboost-views-container {
+  display: flex;
+  flex-direction: row; /* 默认左右布局 */
+  width: 100%;
+  height: 100%; /* 移除顶部控制栏，视图容器占据全屏 */
+  position: relative;
+  /* 使用will-change提示浏览器做好准备处理变化 */
+  will-change: contents;
+  /* 调整内边距，为分隔线留出足够空间 */
+  padding: 16px;
+  box-sizing: border-box;
+  /* 添加布局转换动画 */
+  transition: flex-direction 0.3s ease;
+  /* 确保z-index正确，使伪元素能显示 */
+  z-index: 1;
+}
+
+@keyframes split-view-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 左侧视图样式 */
+#tabboost-split-left {
+  width: 50%;
+  height: 100%; /* 视图占据完整高度 */
+  overflow: hidden;
+  position: relative;
+  /* 调整边距，使分隔线视觉效果更好 */
+  margin-right: 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  /* 使用硬件加速，减少重绘 */
+  transform: translateZ(0);
+  will-change: width, height;
+  background-color: #fff;
+  z-index: 2;
+}
+
+/* 右侧视图样式 */
+#tabboost-split-right {
+  width: 50%;
+  height: 100%; /* 现在容器已经计算好高度 */
+  overflow: hidden;
+  position: relative;
+  /* 调整边距，使分隔线视觉效果更好 */
+  margin-left: 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), height 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  /* 使用硬件加速，减少重绘 */
+  transform: translateZ(0);
+  will-change: width, height;
+  background-color: #fff;
+  z-index: 2;
+}
+
+/* 添加中间短线 */
+#tabboost-split-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 40px;
+  background-color: #e0e0e0;
+  border-radius: 4px;
+  transition:
+    background-color 0.2s,
+    height 0.2s,
+    width 0.2s;
+}
+
+/* 在悬停或拖动时显示拖动指示 */
+#tabboost-split-divider:hover::after {
+  background-color: #3b82f6;
+  height: 60px;
+}
+
+/* iframe 样式 */
+#tabboost-left-iframe,
+#tabboost-right-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  overflow: hidden;
+  background-color: #fff;
+  transition: opacity 0.3s;
+  /* 使用CSS变量管理iframe可见性，减少重绘 */
+  opacity: var(--iframe-opacity, 1);
+  /* 使用硬件加速，减少重绘 */
+  transform: translateZ(0);
+  /* 避免不必要的重绘 */
+  will-change: opacity;
+  border-radius: 8px;
+}
+
+/* 自定义iframe内部内容的边距 */
+.tabboost-iframe-content {
+  padding: 16px;
+}
+
+/* iframe错误提示样式 */
+.tabboost-iframe-error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.95);
+  display: none; /* 默认隐藏 */
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+  border-radius: 8px;
+}
+
+.tabboost-error-content {
+  text-align: center;
+  padding: 24px;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  max-width: 80%;
+  animation: error-content-appear 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes error-content-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tabboost-error-content h3 {
+  margin-top: 0;
+  color: #ef4444;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tabboost-error-content p {
+  margin-bottom: 20px;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.tabboost-open-in-tab {
+  padding: 8px 16px;
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tabboost-open-in-tab::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14'%3E%3C/path%3E%3C/svg%3E");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.tabboost-open-in-tab:hover {
+  background-color: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 5px rgba(37, 99, 235, 0.3);
+}
+
+/* 通用错误提示 */
+.tabboost-error {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 24px;
+  background-color: white;
+  border-left: 4px solid #ef4444;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  font-size: 16px;
+  color: #4b5563;
+  text-align: center;
+  z-index: 100000;
+  max-width: 90%;
+  width: 400px;
+  animation: error-appear 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes error-appear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.tabboost-error strong {
+  display: block;
+  color: #ef4444;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+/* 拖动时的视觉样式 */
+.tabboost-dragging {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.tabboost-dragging::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20000;
+  pointer-events: none;
+}
+
+/* 拖动时显示分割线高亮 */
+.tabboost-dragging #tabboost-split-divider::after {
+  background-color: #3b82f6 !important;
+  height: 60px !important;
+}
+
+/* 横向模式媒体查询 */
+@media (min-width: 769px) {
+  #tabboost-views-container {
+    flex-direction: row;
+    height: 100%;
+  }
+
+  #tabboost-split-left {
+    width: calc(50% - 12px);
+    height: 100%;
+  }
+
+  #tabboost-split-right {
+    width: calc(50% - 12px);
+    height: 100%;
+  }
+
+  #tabboost-split-divider {
+    width: 24px;
+    height: 100%;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* 纵向模式媒体查询 */
+@media (max-width: 768px) {
+  #tabboost-views-container {
+    flex-direction: column;
+    height: 100%;
+    padding: 8px;
+  }
+
+  #tabboost-split-left {
+    width: 100%;
+    height: calc(50% - 12px);
+    margin-right: 0;
+    margin-bottom: 6px;
+    border-bottom: none;
+  }
+
+  #tabboost-split-right {
+    width: 100%;
+    height: calc(50% - 12px);
+    margin-left: 0;
+    margin-top: 6px;
+  }
+
+  #tabboost-split-divider {
+    width: 100%;
+    height: 24px;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    cursor: row-resize;
+  }
+
+  /* 纵向模式的分隔短线 */
+  #tabboost-split-divider::after {
+    width: 40px;
+    height: 4px;
+  }
+
+  #tabboost-split-divider:hover::after {
+    width: 60px;
+    height: 4px;
+  }
+
+  /* 纵向拖动时的样式 */
+  .tabboost-dragging #tabboost-split-divider::after {
+    width: 60px !important;
+    height: 4px !important;
+  }
+
+  .tabboost-dragging {
+    cursor: row-resize !important;
+  }
+}
+
+/* 优化iframe加载过程中的视觉效果 */
+#tabboost-left-iframe:not([src]),
+#tabboost-right-iframe:not([src]),
+#tabboost-left-iframe[src="about:blank"],
+#tabboost-right-iframe[src="about:blank"] {
+  background: #f8f9fa
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='8' y1='12' x2='16' y2='12'%3E%3C/line%3E%3Cline x1='12' y1='16' x2='12' y2='16'%3E%3C/line%3E%3Cline x1='12' y1='8' x2='12' y2='8'%3E%3C/line%3E%3C/svg%3E")
+    center no-repeat;
+  border-radius: 8px;
+}
+
+/* 深色模式下的样式调整 */
+@media (prefers-color-scheme: dark) {
+  #tabboost-split-view-container {
+    background-color: #1f2937;
+  }
+
+  #tabboost-split-left,
+  #tabboost-split-right {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* 深色模式的分隔线 */
+  #tabboost-split-divider::after {
+    background-color: #4b5563;
+  }
+
+  #tabboost-split-divider:hover::after,
+  .tabboost-dragging #tabboost-split-divider::after {
+    background-color: #3b82f6;
+  }
+
+  #tabboost-left-iframe,
+  #tabboost-right-iframe {
+    background-color: #111827;
+  }
+
+  .tabboost-iframe-error {
+    background-color: rgba(17, 24, 39, 0.95);
+  }
+
+  .tabboost-error-content {
+    background-color: #1f2937;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .tabboost-error-content h3 {
+    color: #f87171;
+  }
+
+  .tabboost-error-content p {
+    color: #d1d5db;
+  }
+
+  .tabboost-open-in-tab {
+    background-color: #3b82f6;
+  }
+
+  .tabboost-open-in-tab:hover {
+    background-color: #2563eb;
+  }
+
+  .tabboost-error {
+    color: #f87171;
+    background-color: rgba(254, 226, 226, 0.1);
+    border-color: rgba(248, 113, 113, 0.2);
+  }
+
+  .tabboost-error strong {
+    color: #ef4444;
+  }
+
+  .tabboost-view-close {
+    background-color: rgba(0, 0, 0, 0.5);
+    color: #e5e7eb;
+  }
+
+  .tabboost-view-close:hover {
+    background-color: rgba(239, 68, 68, 0.7);
+  }
+
+  @media (max-width: 768px) {
+    #tabboost-split-left {
+      border-bottom-color: #374151;
+    }
+  }
+}
+
+/* 分屏中单独区域的关闭按钮 */
+.tabboost-view-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border: none;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    background-color 0.3s,
+    transform 0.2s;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+#tabboost-split-left:hover .tabboost-view-close,
+#tabboost-split-right:hover .tabboost-view-close {
+  opacity: 1;
+}
+
+.tabboost-view-close:hover {
+  background-color: rgba(239, 68, 68, 0.2);
+  transform: scale(1.1);
+}
+
+/* 上下布局的样式调整 */
+#tabboost-views-container[data-split-direction="vertical"] #tabboost-split-left {
+  width: 100%;
+  height: 50%;
+  margin-right: 0;
+  margin-bottom: 10px;
+}
+
+#tabboost-views-container[data-split-direction="vertical"] #tabboost-split-right {
+  width: 100%;
+  height: 50%;
+  margin-left: 0;
+  margin-top: 10px;
+}
+
+/* 分隔空间美化 */
+#tabboost-views-container {
+  position: relative;
+}
+
+/* 左右分隔线装饰效果 */
+#tabboost-views-container[data-split-direction="horizontal"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 44px;
+  background-color: #f0f0f0;
+  border-radius: 7px;
+  z-index: 8;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+#tabboost-views-container[data-split-direction="horizontal"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 32px;
+  background-color: #a0a0a0;
+  border-radius: 1px;
+  z-index: 9;
+}
+
+/* 上下分隔线装饰效果 */
+#tabboost-views-container[data-split-direction="vertical"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 14px;
+  background-color: #f0f0f0;
+  border-radius: 7px;
+  z-index: 8;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+#tabboost-views-container[data-split-direction="vertical"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 2px;
+  background-color: #a0a0a0;
+  border-radius: 1px;
+  z-index: 9;
+}
+
+/* 悬停效果增强 */
+#tabboost-views-container:hover[data-split-direction="horizontal"]::after {
+  background-color: #e8e8e8;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+#tabboost-views-container:hover[data-split-direction="horizontal"]::before {
+  background-color: #808080;
+}
+
+#tabboost-views-container:hover[data-split-direction="vertical"]::after {
+  background-color: #e8e8e8;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+#tabboost-views-container:hover[data-split-direction="vertical"]::before {
+  background-color: #808080;
+}
+
+/* 深色模式下的分隔线样式 */
+@media (prefers-color-scheme: dark) {
+  #tabboost-split-left,
+  #tabboost-split-right {
+    background-color: #1f2937;
+  }
+
+  #tabboost-views-container[data-split-direction="horizontal"]::after,
+  #tabboost-views-container[data-split-direction="vertical"]::after {
+    background-color: #374151;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+
+  #tabboost-views-container[data-split-direction="horizontal"]::before,
+  #tabboost-views-container[data-split-direction="vertical"]::before {
+    background-color: #6b7280;
+  }
+
+  /* 深色模式下的悬停效果 */
+  #tabboost-views-container:hover[data-split-direction="horizontal"]::after,
+  #tabboost-views-container:hover[data-split-direction="vertical"]::after {
+    background-color: #4b5563;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  }
+
+  #tabboost-views-container:hover[data-split-direction="horizontal"]::before,
+  #tabboost-views-container:hover[data-split-direction="vertical"]::before {
+    background-color: #9ca3af;
+  }
+}

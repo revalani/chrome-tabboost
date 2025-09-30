@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Configurações do Trocador de Abas</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: sans-serif;
+            width: 300px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+        }
+        h1 {
+            font-size: 16px;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label, .label-text {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 34px;
+            height: 20px;
+        }
+        .switch input { display: none; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        input:checked + .slider:before {
+            transform: translateX(14px);
+        }
+        .flex-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .sub-options {
+            padding-left: 20px;
+            border-left: 2px solid #f1f1f1;
+            margin-top: 10px;
+        }
+        .sub-options.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Trocador de Abas</h1>
+
+        <div class="flex-container">
+            <span class="label-text">Ativar Extensão</span>
+            <label class="switch">
+                <input type="checkbox" id="isEnabled">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label for="mainInterval">Intervalo de troca (segundos):</label>
+            <input id="mainInterval" type="number" min="1" value="10">
+        </div>
+
+        <hr>
+
+        <div class="flex-container">
+            <span class="label-text">Forçar atualização da página</span>
+            <label class="switch">
+                <input type="checkbox" id="forceRefreshEnabled">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="sub-options" id="delayOptions">
+            <div class="flex-container">
+                <span class="label-text">Atrasar atualização</span>
+                 <label class="switch">
+                    <input type="checkbox" id="delayRefreshEnabled">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label for="delayInterval">Intervalo da atualização (segundos):</label>
+                <input id="delayInterval" type="number" min="1" value="1800">
+            </div>
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>
