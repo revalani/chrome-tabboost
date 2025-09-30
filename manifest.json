@@ -1,53 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "__MSG_appName__",
-  "version": "2.4.3",
-  "description": "__MSG_appDesc__",
-  "default_locale": "en",
+  "name": "Trocador de Abas",
+  "version": "1.0",
+  "description": "Muda de aba e atualiza a página em um intervalo de tempo configurável.",
   "permissions": [
-    "activeTab",
     "storage",
-    "commands",
-    "notifications",
-    "clipboardWrite",
-    "scripting",
-    "declarativeNetRequest"
+    "tabs",
+    "alarms",
+    "scripting"
   ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
-  "declarative_net_request": {
-    "rule_resources": [
-      {
-        "id": "popup_bypass_rules",
-        "enabled": true,
-        "path": "rules/popup_bypass.json"
-      },
-      {
-        "id": "csp_bypass_rules",
-        "enabled": true,
-        "path": "rules/csp_bypass.json"
-      }
-    ]
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "src/js/contentScript.js"
-      ],
-      "css": [
-        "src/styles/popupStyles.css",
-        "src/styles/splitViewStyles.css"
-      ],
-      "run_at": "document_start"
-    }
-  ],
-  "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google.com; default-src 'self'; connect-src 'self' https://*.google.com; frame-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests;",
-    "sandbox": "sandbox allow-scripts allow-forms allow-popups allow-modals; script-src 'self'; object-src 'none'"
+  "options_page": "src/options/options.html",
+  "background": {
+    "service_worker": "src/js/background.js"
   },
   "action": {
     "default_icon": {
@@ -55,59 +19,11 @@
       "48": "src/assets/icons/icon48.png",
       "128": "src/assets/icons/icon128.png"
     },
-    "default_popup": "src/popup/popup.html"
-  },
-  "options_page": "src/options/options.html",
-  "background": {
-    "service_worker": "src/js/background.js",
-    "type": "module"
+    "default_title": "Configurações do Trocador de Abas"
   },
   "icons": {
     "16": "src/assets/icons/icon16.png",
     "48": "src/assets/icons/icon48.png",
     "128": "src/assets/icons/icon128.png"
-  },
-  "commands": {
-    "duplicate-tab": {
-      "suggested_key": {
-        "default": "Ctrl+M",
-        "mac": "MacCtrl+M"
-      },
-      "description": "__MSG_duplicateTab__"
-    },
-    "copy-url": {
-      "suggested_key": {
-        "default": "Alt+C",
-        "mac": "Shift+Command+C"
-      },
-      "description": "__MSG_copyUrl__"
-    },
-    "toggle-split-view": {
-      "description": "__MSG_toggleSplitView__"
-    },
-    "toggle-mute-current-tab": {
-      "suggested_key": {
-        "default": "Alt+M",
-        "mac": "Alt+M"
-      },
-      "description": "__MSG_muteCurrentTab__"
-    },
-    "toggle-mute-all-audio-tabs": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+M",
-        "mac": "Command+Shift+M"
-      },
-      "description": "__MSG_muteAllAudioTabs__"
-    }
-  },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "src/styles/splitViewStyles.css"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
-    }
-  ]
+  }
 }

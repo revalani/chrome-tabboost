@@ -1,219 +1,36 @@
 <!DOCTYPE html>
 <html>
-  <head>
+<head>
+    <title>Configurações do Trocador de Abas</title>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'; upgrade-insecure-requests;">
-    <title data-i18n="optionsPageTitle">__MSG_optionsPageTitle__</title>
-    <link rel="stylesheet" href="<%= cssPath %>">
     <style>
-      /* 改进页面内通知样式 */
-      .page-notification {
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        padding: 15px 20px;
-        border-radius: 6px;
-        color: white;
-        font-weight: 500;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-        transform: translateX(120%);
-        transition: transform 0.3s ease;
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        min-width: 200px;
-      }
-      
-      .page-notification::before {
-        content: "✓";
-        margin-right: 10px;
-        font-size: 18px;
-      }
-      
-      .page-notification.success {
-        background-color: #4CAF50;
-      }
-      
-      .page-notification.error {
-        background-color: #F44336;
-      }
-      
-      .page-notification.error::before {
-        content: "✗";
-      }
-      
-      .page-notification.show {
-        transform: translateX(0);
-      }
+        body { font-family: sans-serif; padding: 10px; }
+        .container { max-width: 400px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input[type="number"] { width: 100%; padding: 8px; box-sizing: border-box; }
+        .checkbox-label { display: flex; align-items: center; cursor: pointer; font-weight: normal; }
+        .checkbox-label input { margin-right: 8px; }
+        button { padding: 10px 15px; cursor: pointer; }
+        #status { margin-top: 10px; color: green; }
     </style>
-  </head>
-  <body>
-    <div class="header">
-      <img src="assets/icons/icon128.png" alt="App Logo" class="logo" />
-      <h1 class="title" data-i18n="appName"></h1>
-      <button id="saveButton" class="button save-button" data-i18n="save">
-        <svg class="button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-          <polyline points="17 21 17 13 7 13 7 21"></polyline>
-          <polyline points="7 3 7 8 15 8"></polyline>
-        </svg>
-      </button>
-    </div>
-
-    <div class="tabs">
-      <div class="tab active" data-tab="general">
-        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span data-i18n="generalSettings"></span>
-      </div>
-      <div class="tab" data-tab="viewmode">
-        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="12" y1="3" x2="12" y2="21"></line>
-        </svg>
-        <span data-i18n="viewModeSettings"></span>
-      </div>
-      <div class="tab" data-tab="iframe">
-        <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="2" y1="12" x2="22" y2="12"></line>
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-        </svg>
-        <span data-i18n="iframeCompatibility"></span>
-      </div>
-    </div>
-
-    <div class="tab-content active" id="general-content">
-      <div class="card">
-        <h2 class="card-title">
-          <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span data-i18n="generalSettings"></span>
-        </h2>
-        <p class="card-description" data-i18n="configureExtensionBehavior"></p>
-
+</head>
+<body>
+    <div class="container">
+        <h1>Configurações do Trocador de Abas</h1>
         <div class="form-group">
-          <div class="checkbox-wrapper">
-            <input type="checkbox" id="notificationsEnabled" />
-            <label for="notificationsEnabled" data-i18n="notificationsEnabled">启用通知</label>
-          </div>
-          <p class="hint-text" data-i18n="notificationsEnabledDescription">启用后会在复制URL等操作后显示系统通知</p>
+            <label class="checkbox-label">
+                <input type="checkbox" id="isEnabled">
+                Ativar troca automática de abas
+            </label>
         </div>
-      </div>
-    </div>
-
-    <div class="tab-content" id="viewmode-content">
-      <div class="card">
-        <h2 class="card-title">
-          <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="12" y1="3" x2="12" y2="21"></line>
-          </svg>
-          <span data-i18n="splitViewSettings"></span>
-        </h2>
-        <p class="card-description" data-i18n="configureSplitView"></p>
-
-        <div class="card-description">
-          <strong data-i18n="splitViewUsageInstructions"></strong>
-          <ul class="usage-list">
-            <li data-i18n="splitViewUsageDetail"></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="card" id="popup-shortcut-section">
-        <h2 class="card-title">
-          <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-          <span data-i18n="popupShortcutSettings"></span>
-        </h2>
-        <p class="card-description" data-i18n="popupShortcutDescription"></p>
         <div class="form-group">
-          <label for="popupShortcutSelect" data-i18n="popupShortcutLabel"></label>
-          <select id="popupShortcutSelect" class="form-control">
-            <option value="default" data-i18n="popupShortcutDefault"></option>
-            <option value="shift" data-i18n="popupShortcutShift"></option>
-          </select>
+            <label for="interval">Intervalo de troca (em segundos):</label>
+            <input id="interval" type="number" min="1" value="10">
         </div>
-        <p class="hint-text" data-i18n="popupShortcutHint"></p>
-      </div>
-
-      <div class="card" id="popup-size-section">
-        <h2 class="card-title">
-          <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-          <span data-i18n="popupSizeSettings"></span>
-        </h2>
-        <p class="card-description" data-i18n="adjustPopupSize"></p>
-
-        <div class="form-group">
-          <label for="popupSizePreset" data-i18n="popupSizePreset"></label>
-          <select id="popupSizePreset" class="form-control">
-            <option value="default" data-i18n="defaultSize"></option>
-            <option value="large" data-i18n="largeSize"></option>
-            <option value="custom" data-i18n="customSize"></option>
-          </select>
-        </div>
-
-        <div class="form-group custom-size-controls" style="display: none;">
-          <label for="customWidthSlider" id="customWidthLabel" data-i18n="customWidthLabel"><span id="customWidthValue"></span></label>
-          <input type="range" id="customWidthSlider" class="range-slider" min="50" max="95" step="1" value="80">
-        </div>
-
-        <div class="form-group custom-size-controls" style="display: none;">
-          <label for="customHeightSlider" id="customHeightLabel" data-i18n="customHeightLabel"><span id="customHeightValue"></span></label>
-          <input type="range" id="customHeightSlider" class="range-slider" min="50" max="95" step="1" value="80">
-        </div>
-
-        <div class="size-preview-container">
-          <h3 class="preview-title" data-i18n="sizePreview"></h3>
-          <div class="size-preview-window">
-            <div class="size-preview-popup" id="sizePreviewBox"></div>
-          </div>
-          <p class="preview-description" data-i18n="previewDescription"></p>
-        </div>
-      </div>
+        <button id="save">Salvar</button>
+        <div id="status"></div>
     </div>
-
-    <div class="tab-content" id="iframe-content">
-      <div class="card">
-        <h2 class="card-title">
-          <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-          </svg>
-          <span data-i18n="responseHeaderModification">CSP 和 iframe 兼容性设置</span>
-        </h2>
-        <p class="card-description" data-i18n="responseHeaderModificationDescription">修改网站响应头以解除内容安全策略(CSP)和iframe限制，使链接预览功能能够正常工作。</p>
-
-        <div class="form-group">
-          <div class="checkbox-wrapper">
-            <input type="checkbox" id="headerModificationEnabled" />
-            <label for="headerModificationEnabled" data-i18n="headerModificationEnabled">启用响应头修改（用于CSP和iframe兼容）</label>
-          </div>
-          <p class="hint-text" data-i18n="headerModificationEnabledDescription">此功能默认启用，能让扩展修改网站响应头中的X-Frame-Options和Content-Security-Policy，以允许页面在iframe中正常加载。</p>
-          <div class="warning-box">
-            <div class="warning-icon">⚠️</div>
-            <div class="warning-text" data-i18n="headerModificationWarning">注意：禁用此功能可能导致某些网站的链接预览无法正常工作，因为这些网站可能禁止在iframe中显示。如果遇到预览无法加载的情况，请启用此选项。</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer" data-i18n="extensionFooter"></div>
-
     <script src="options.js"></script>
-  </body>
+</body>
 </html>
