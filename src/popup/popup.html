@@ -89,7 +89,7 @@
         <h1>Trocador de Abas</h1>
 
         <div class="flex-container">
-            <span class="label-text">Ativar Extensão</span>
+            <span class="label-text">Ativar Troca de abas</span>
             <label class="switch">
                 <input type="checkbox" id="isEnabled">
                 <span class="slider"></span>
@@ -104,7 +104,7 @@
         <hr>
 
         <div class="flex-container">
-            <span class="label-text">Forçar atualização da página</span>
+            <span class="label-text">Atualizar página</span>
             <label class="switch">
                 <input type="checkbox" id="forceRefreshEnabled">
                 <span class="slider"></span>
@@ -113,13 +113,13 @@
 
         <div class="sub-options" id="delayOptions">
             <div class="flex-container">
-                <span class="label-text">Atrasar atualização</span>
+                <span class="label-text">Atualizar após intervalo</span>
                  <label class="switch">
                     <input type="checkbox" id="delayRefreshEnabled">
                     <span class="slider"></span>
                 </label>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="delayIntervalGroup">
                 <label for="delayInterval">Intervalo da atualização (segundos):</label>
                 <input id="delayInterval" type="number" min="1" value="1800">
             </div>
