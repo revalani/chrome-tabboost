@@ -83,27 +83,21 @@ async function publish() {
     await execAsync(webstoreUploadCmd);
 
     console.log(chalk.blue('🧪 Publishing to trusted testers...'));
-    const webstorePublishTestersCmd = `webstore publish --extension-id ${EXTENSION_ID} --client-id ${CLIENT_ID} --client-secret ${CLIENT_SECRET} --refresh-token ${REFRESH_TOKEN} --trusted-testers`;
-    console.log(chalk.cyan(`   Executing: ${webstorePublishTestersCmd.replace(CLIENT_SECRET, '***').replace(REFRESH_TOKEN, '***')}`));
-    await execAsync(webstorePublishTestersCmd);
+    const publishTarget = process.env.PUBLISH_TARGET;
 
-    const readline = require('readline').createInterface({
-      input: process.stdin,
-      output: process.stdout
-    });
-
-    readline.question(`🌎 Do you want to publish version ${pkg.version} to public? (yes/no) `, async (answer) => {
-      readline.close();
-      if (answer.toLowerCase() === 'yes') {
-        console.log(chalk.blue('📢 Publishing to public...'));
-        const webstorePublishPublicCmd = `webstore publish --extension-id ${EXTENSION_ID} --client-id ${CLIENT_ID} --client-secret ${CLIENT_SECRET} --refresh-token ${REFRESH_TOKEN}`;
-        console.log(chalk.cyan(`   Executing: ${webstorePublishPublicCmd.replace(CLIENT_SECRET, '***').replace(REFRESH_TOKEN, '***')}`));
-        await execAsync(webstorePublishPublicCmd);
-        console.log(chalk.green(`✅ Published version ${pkg.version} to Chrome Web Store successfully!`));
-      } else {
-        console.log('⏭️ Skipping public release. Extension is available to trusted testers.');
-      }
-    });
+    if (publishTarget === 'public') {
+      console.log(chalk.blue('📢 Publishing to public...'));
+      const webstorePublishPublicCmd = `webstore publish --extension-id ${EXTENSION_ID} --client-id ${CLIENT_ID} --client-secret ${CLIENT_SECRET} --refresh-token ${REFRESH_TOKEN}`;
+      console.log(chalk.cyan(`   Executing: ${webstorePublishPublicCmd.replace(CLIENT_SECRET, '***').replace(REFRESH_TOKEN, '***')}`));
+      await execAsync(webstorePublishPublicCmd);
+      console.log(chalk.green(`✅ Published version ${pkg.version} to public successfully!`));
+    } else {
+      console.log(chalk.blue('🧪 Publishing to trusted testers...'));
+      const webstorePublishTestersCmd = `webstore publish --extension-id ${EXTENSION_ID} --client-id ${CLIENT_ID} --client-secret ${CLIENT_SECRET} --refresh-token ${REFRESH_TOKEN} --trusted-testers`;
+      console.log(chalk.cyan(`   Executing: ${webstorePublishTestersCmd.replace(CLIENT_SECRET, '***').replace(REFRESH_TOKEN, '***')}`));
+      await execAsync(webstorePublishTestersCmd);
+      console.log(chalk.green(`✅ Published version ${pkg.version} to trusted testers successfully.`));
+    }
 
   } catch (error) {
     console.error('❌ Publishing failed:', error.message);
