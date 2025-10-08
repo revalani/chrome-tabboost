@@ -82,6 +82,20 @@
             opacity: 0.5;
             pointer-events: none;
         }
+        details {
+            margin-bottom: 15px;
+        }
+        summary {
+            list-style: none;
+            cursor: pointer;
+        }
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        .sub-details summary {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -129,72 +143,74 @@
     <hr>
 
     <div class="container">
-        <div class="flex-container">
-            <span class="label-text">Power BI Fullscreen</span>
-            <label class="switch">
-                <input type="checkbox" id="powerBiFullscreen">
-                <span class="slider"></span>
-            </label>
-        </div>
+        <details id="powerBiDetails">
+            <summary>
+                <div class="flex-container">
+                    <span class="label-text">Power BI</span>
+                    <label class="switch">
+                        <input type="checkbox" id="powerBiFullscreen">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </summary>
+            <div class="sub-options" id="powerBiOptions">
+                <div class="flex-container">
+                    <span class="label-text">Barra superior</span>
+                    <label class="switch">
+                        <input type="checkbox" id="topBar">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="flex-container">
+                    <span class="label-text">Menu de relatorios</span>
+                    <label class="switch">
+                        <input type="checkbox" id="reportMenu">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="flex-container">
+                    <span class="label-text">Paginas do relatorio</span>
+                    <label class="switch">
+                        <input type="checkbox" id="reportPages">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                 <div class="flex-container">
+                    <span class="label-text">Painel de Filtros</span>
+                    <label class="switch">
+                        <input type="checkbox" id="filterPane">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="flex-container">
+                    <span class="label-text">Barra de status</span>
+                    <label class="switch">
+                        <input type="checkbox" id="statusBar">
+                        <span class="slider"></span>
+                    </label>
+                </div>
 
-        <div class="sub-options" id="powerBiOptions">
-            <div class="flex-container">
-                <span class="label-text">Barra superior</span>
-                <label class="switch">
-                    <input type="checkbox" id="topBar">
-                    <span class="slider"></span>
-                </label>
+                <details class="sub-details">
+                    <summary class="label-text">Fullscreen</summary>
+                    <div class="sub-options">
+                        <div class="flex-container">
+                            <span class="label-text">Sem bordas (chromeless)</span>
+                            <label class="switch">
+                                <input type="checkbox" id="chromeless">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="flex-container">
+                            <span class="label-text">Painel de navegação</span>
+                            <label class="switch">
+                                <input type="checkbox" id="navContentPaneEnabled">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </details>
             </div>
-            <div class="flex-container">
-                <span class="label-text">Menu de relatorios</span>
-                <label class="switch">
-                    <input type="checkbox" id="reportMenu">
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <div class="flex-container">
-                <span class="label-text">Paginas do relatorio</span>
-                <label class="switch">
-                    <input type="checkbox" id="reportPages">
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <div class="flex-container">
-                <span class="label-text">Barra de status</span>
-                <label class="switch">
-                    <input type="checkbox" id="statusBar">
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <div class="flex-container">
-                <span class="label-text">Navegação em tela cheia</span>
-                <label class="switch">
-                    <input type="checkbox" id="fullscreenNavigation">
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <div class="flex-container">
-                <span class="label-text">Sem bordas (chromeless)</span>
-                <label class="switch">
-                    <input type="checkbox" id="chromeless">
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <div class="flex-container">
-                <span class="label-text">Painel de Filtros</span>
-                <label class="switch">
-                    <input type="checkbox" id="filterPane">
-                    <span class="slider"></span>
-                </label>
-            </div>
-            <div class="flex-container">
-                <span class="label-text">Painel de navegação</span>
-                <label class="switch">
-                    <input type="checkbox" id="navContentPaneEnabled">
-                    <span class="slider"></span>
-                </label>
-            </div>
-        </div>
+        </details>
     </div>
 
     <script src="popup.js"></script>

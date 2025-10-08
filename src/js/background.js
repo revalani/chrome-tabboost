@@ -12,6 +12,7 @@ async function getSettings() {
             lastRefreshTime: 0,
             powerBiFullscreen: false,
             chromeless: false,
+            filterPane: false,
             navContentPaneEnabled: false
         }, (items) => {
             resolve(items);

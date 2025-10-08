@@ -1,42 +1,73 @@
-// Função para aplicar ou remover estilos com base nas configurações
-function applyStyles(settings) {
-    const { powerBiFullscreen } = settings;
+const STYLE_ELEMENT_ID = 'powerbi-fullscreen-styler';
 
-    const elements = {
-        topBar: ['top-bar', 'section#exploration-container-app-bars'],
-        reportMenu: 'app-navigation-pane',
-        reportPages: 'exploration-fluent-navigation',
-        statusBar: 'pbi-status-bar',
-        fullscreenNavigation: 'exploration-fullscreen-navigation',
-        filterPane: 'outspace-pane'
-    };
-
-    const applyStyleToElements = (selectors, shouldHide) => {
-        const selectorArray = Array.isArray(selectors) ? selectors : [selectors];
-        selectorArray.forEach(selector => {
-            const element = document.querySelector(selector);
-            if (element) {
-                element.style.display = shouldHide ? 'none' : '';
-            }
-        });
-    };
-
-    if (powerBiFullscreen) {
-        Object.keys(elements).forEach(key => {
-            applyStyleToElements(elements[key], settings[key]);
-        });
-    } else {
-        // Se a opção principal estiver desativada, remove todos os estilos
-        Object.values(elements).forEach(selectors => {
-            applyStyleToElements(selectors, false);
-        });
+// Função para injetar ou atualizar a folha de estilos
+function updateStyles(settings) {
+    let styleElement = document.getElementById(STYLE_ELEMENT_ID);
+    if (!styleElement) {
+        styleElement = document.createElement('style');
+        styleElement.id = STYLE_ELEMENT_ID;
+        document.head.appendChild(styleElement);
     }
+
+    let css = '';
+
+    if (settings.powerBiFullscreen) {
+        const rules = {
+            topBar: `
+                top-bar,
+                section#exploration-container-app-bars {
+                    display: none !important;
+                }
+                .explorationHost {
+                    position: initial !important;
+                    top: 0px !important;
+                }
+            `,
+            reportMenu: `
+                app-navigation-pane {
+                    display: none !important;
+                }
+            `,
+            reportPages: `
+                exploration-fluent-navigation {
+                    display: none !important;
+                }
+            `,
+            filterPane: `
+                outspace-pane {
+                    display: none !important;
+                }
+            `,
+            statusBar: `
+                pbi-status-bar {
+                    display: none !important;
+                }
+                .explorationContainer .exploreCanvasWithFullScreenComponent .exploreCanvas {
+                    bottom: 0px !important;
+                }
+            `
+        };
+
+        for (const key in rules) {
+            if (settings[key]) {
+                css += rules[key];
+            }
+        }
+    }
+
+    styleElement.innerHTML = css;
 }
+
 
 // Função para carregar as configurações e aplicar os estilos
 function loadAndApplyStyles() {
-    chrome.storage.sync.get(null, (settings) => {
-        applyStyles(settings);
+    const settingKeys = [
+        'powerBiFullscreen', 'topBar', 'reportMenu', 'reportPages',
+        'filterPane', 'statusBar', 'chromeless', 'navContentPaneEnabled'
+    ];
+
+    chrome.storage.sync.get(settingKeys, (settings) => {
+        updateStyles(settings);
     });
 }
 
