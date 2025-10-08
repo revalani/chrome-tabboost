@@ -25,5 +25,18 @@
     "16": "src/assets/icons/icon16.png",
     "48": "src/assets/icons/icon48.png",
     "128": "src/assets/icons/icon128.png"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://app.powerbi.com/*"
+      ],
+      "js": [
+        "src/js/content.js"
+      ],
+      "css": [
+        "src/css/content.css"
+      ]
+    }
+  ]
 }

@@ -9,7 +9,18 @@ async function getSettings() {
             forceRefreshEnabled: false,
             delayRefreshEnabled: false,
             delayInterval: 1800,
-            lastRefreshTime: 0
+            lastRefreshTime: 0,
+            powerBiFullscreen: false,
+            topBar: false,
+            reportMenu: false,
+            reportPages: false,
+            statusBar: false,
+            fullscreenNavigation: false,
+            reportFilter: false,
+            chromeless: false,
+            clientSideAuth: false,
+            filterPaneEnabled: false,
+            navContentPaneEnabled: false
         }, (items) => {
             resolve(items);
         });
@@ -103,11 +114,61 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     }
 });
 
+// Função para gerenciar os parâmetros de URL do Power BI
+async function handlePowerBiUrlParams(changedSettings) {
+    const powerBiUrlKeys = [
+        'chromeless',
+        'clientSideAuth',
+        'filterPaneEnabled',
+        'navContentPaneEnabled',
+        'powerBiFullscreen' // O interruptor principal também pode acionar uma recarga
+    ];
+
+    // Sai se nenhuma configuração relevante foi alterada
+    if (!powerBiUrlKeys.some(key => changedSettings.hasOwnProperty(key))) {
+        return;
+    }
+
+    const settings = await getSettings();
+    const tabs = await chrome.tabs.query({ active: true, url: '*://app.powerbi.com/*' });
+    if (tabs.length === 0) return;
+
+    const tab = tabs[0];
+    const url = new URL(tab.url);
+    const originalUrl = url.href;
+
+    const paramsMap = {
+        chromeless: '1',
+        clientSideAuth: '0',
+        filterPaneEnabled: 'false',
+        navContentPaneEnabled: 'false'
+    };
+
+    // Limpa todos os parâmetros gerenciados
+    Object.keys(paramsMap).forEach(key => url.searchParams.delete(key));
+
+    // Se o interruptor principal estiver ligado, adiciona os parâmetros para as opções ativadas
+    if (settings.powerBiFullscreen) {
+        Object.keys(paramsMap).forEach(key => {
+            if (settings[key]) {
+                url.searchParams.set(key, paramsMap[key]);
+            }
+        });
+    }
+
+    // Recarrega apenas se a URL tiver mudado
+    if (url.href !== originalUrl) {
+        await chrome.tabs.update(tab.id, { url: url.href });
+    }
+}
+
+
 // Listeners para o ciclo de vida da extensão e mudanças nas configurações.
 chrome.runtime.onInstalled.addListener(initializeSwitcher);
 chrome.runtime.onStartup.addListener(initializeSwitcher);
-chrome.storage.onChanged.addListener((changes, namespace) => {
+chrome.storage.onChanged.addListener(async (changes, namespace) => {
     if (namespace === 'sync') {
         initializeSwitcher();
+        await handlePowerBiUrlParams(changes);
     }
 });

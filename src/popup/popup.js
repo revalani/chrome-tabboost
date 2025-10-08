@@ -7,6 +7,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const delayRefreshEnabled = document.getElementById('delayRefreshEnabled'); // O interruptor
     const delayIntervalGroup = document.getElementById('delayIntervalGroup'); // O grupo do campo de texto
 
+    const powerBiFullscreen = document.getElementById('powerBiFullscreen');
+    const powerBiOptions = document.getElementById('powerBiOptions');
+    const powerBiCheckboxes = [
+        'topBar',
+        'reportMenu',
+        'reportPages',
+        'statusBar',
+        'fullscreenNavigation',
+        'reportFilter',
+        'chromeless',
+        'clientSideAuth',
+        'filterPaneEnabled',
+        'navContentPaneEnabled'
+    ];
+
     // Função para salvar todas as configurações
     function saveOptions() {
         const settings = {
@@ -14,25 +29,50 @@ document.addEventListener('DOMContentLoaded', () => {
             mainInterval: parseInt(mainInterval.value, 10) || 10,
             forceRefreshEnabled: forceRefreshEnabled.checked,
             delayRefreshEnabled: delayRefreshEnabled.checked,
-            delayInterval: parseInt(document.getElementById('delayInterval').value, 10) || 1800
+            delayInterval: parseInt(document.getElementById('delayInterval').value, 10) || 1800,
+            powerBiFullscreen: powerBiFullscreen.checked
         };
-        chrome.storage.sync.set(settings);
+
+        powerBiCheckboxes.forEach(id => {
+            settings[id] = document.getElementById(id).checked;
+        });
+
+        chrome.storage.sync.set(settings, () => {
+            // Envia mensagem para a aba ativa do Power BI para aplicar as mudanças
+            chrome.tabs.query({ active: true, url: '*://app.powerbi.com/*' }, (tabs) => {
+                if (tabs.length > 0) {
+                    chrome.tabs.sendMessage(tabs[0].id, { action: 'updatePowerBiStyles' });
+                }
+            });
+        });
     }
 
     // Função para carregar todas as configurações
     function restoreOptions() {
-        chrome.storage.sync.get({
+        const defaultSettings = {
             isEnabled: false,
             mainInterval: 10,
             forceRefreshEnabled: false,
             delayRefreshEnabled: false,
-            delayInterval: 1800
-        }, (items) => {
+            delayInterval: 1800,
+            powerBiFullscreen: false
+        };
+
+        powerBiCheckboxes.forEach(id => {
+            defaultSettings[id] = false;
+        });
+
+        chrome.storage.sync.get(defaultSettings, (items) => {
             isEnabled.checked = items.isEnabled;
             mainInterval.value = items.mainInterval;
             forceRefreshEnabled.checked = items.forceRefreshEnabled;
             delayRefreshEnabled.checked = items.delayRefreshEnabled;
             document.getElementById('delayInterval').value = items.delayInterval;
+            powerBiFullscreen.checked = items.powerBiFullscreen;
+
+            powerBiCheckboxes.forEach(id => {
+                document.getElementById(id).checked = items[id];
+            });
 
             // Atualiza a UI com base nas configurações carregadas
             updateUIVisibility();
@@ -54,6 +94,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             delayIntervalGroup.style.display = 'none';
         }
+
+        if (powerBiFullscreen.checked) {
+            powerBiOptions.classList.remove('disabled');
+        } else {
+            powerBiOptions.classList.add('disabled');
+        }
     }
 
     // Carrega as configurações ao abrir o popup
@@ -74,4 +120,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('delayInterval').addEventListener('input', saveOptions);
+
+    powerBiFullscreen.addEventListener('change', () => {
+        updateUIVisibility();
+        saveOptions();
+    });
+
+    powerBiCheckboxes.forEach(id => {
+        document.getElementById(id).addEventListener('change', saveOptions);
+    });
 });
