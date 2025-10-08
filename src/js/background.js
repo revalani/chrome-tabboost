@@ -11,15 +11,7 @@ async function getSettings() {
             delayInterval: 1800,
             lastRefreshTime: 0,
             powerBiFullscreen: false,
-            topBar: false,
-            reportMenu: false,
-            reportPages: false,
-            statusBar: false,
-            fullscreenNavigation: false,
-            reportFilter: false,
             chromeless: false,
-            clientSideAuth: false,
-            filterPaneEnabled: false,
             navContentPaneEnabled: false
         }, (items) => {
             resolve(items);
@@ -116,16 +108,14 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
 // Função para gerenciar os parâmetros de URL do Power BI
 async function handlePowerBiUrlParams(changedSettings) {
-    const powerBiUrlKeys = [
+    const urlSettingKeys = [
         'chromeless',
-        'clientSideAuth',
-        'filterPaneEnabled',
+        'filterPane',
         'navContentPaneEnabled',
-        'powerBiFullscreen' // O interruptor principal também pode acionar uma recarga
+        'powerBiFullscreen'
     ];
 
-    // Sai se nenhuma configuração relevante foi alterada
-    if (!powerBiUrlKeys.some(key => changedSettings.hasOwnProperty(key))) {
+    if (!urlSettingKeys.some(key => changedSettings.hasOwnProperty(key))) {
         return;
     }
 
@@ -137,21 +127,21 @@ async function handlePowerBiUrlParams(changedSettings) {
     const url = new URL(tab.url);
     const originalUrl = url.href;
 
-    const paramsMap = {
-        chromeless: '1',
-        clientSideAuth: '0',
-        filterPaneEnabled: 'false',
-        navContentPaneEnabled: 'false'
+    const paramConfig = {
+        chromeless: ['chromeless', '1'],
+        filterPane: ['filterPaneEnabled', 'false'],
+        navContentPaneEnabled: ['navContentPaneEnabled', 'false']
     };
 
     // Limpa todos os parâmetros gerenciados
-    Object.keys(paramsMap).forEach(key => url.searchParams.delete(key));
+    Object.values(paramConfig).forEach(([paramName]) => url.searchParams.delete(paramName));
 
     // Se o interruptor principal estiver ligado, adiciona os parâmetros para as opções ativadas
     if (settings.powerBiFullscreen) {
-        Object.keys(paramsMap).forEach(key => {
-            if (settings[key]) {
-                url.searchParams.set(key, paramsMap[key]);
+        Object.keys(paramConfig).forEach(settingKey => {
+            if (settings[settingKey]) {
+                const [paramName, paramValue] = paramConfig[settingKey];
+                url.searchParams.set(paramName, paramValue);
             }
         });
     }

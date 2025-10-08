@@ -15,10 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'reportPages',
         'statusBar',
         'fullscreenNavigation',
-        'reportFilter',
         'chromeless',
-        'clientSideAuth',
-        'filterPaneEnabled',
+        'filterPane',
         'navContentPaneEnabled'
     ];
 

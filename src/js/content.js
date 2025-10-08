@@ -3,32 +3,32 @@ function applyStyles(settings) {
     const { powerBiFullscreen } = settings;
 
     const elements = {
-        topBar: 'top-bar',
+        topBar: ['top-bar', 'section#exploration-container-app-bars'],
         reportMenu: 'app-navigation-pane',
         reportPages: 'exploration-fluent-navigation',
         statusBar: 'pbi-status-bar',
         fullscreenNavigation: 'exploration-fullscreen-navigation',
-        reportFilter: 'outspace-pane'
+        filterPane: 'outspace-pane'
+    };
+
+    const applyStyleToElements = (selectors, shouldHide) => {
+        const selectorArray = Array.isArray(selectors) ? selectors : [selectors];
+        selectorArray.forEach(selector => {
+            const element = document.querySelector(selector);
+            if (element) {
+                element.style.display = shouldHide ? 'none' : '';
+            }
+        });
     };
 
     if (powerBiFullscreen) {
         Object.keys(elements).forEach(key => {
-            const element = document.querySelector(elements[key]);
-            if (element) {
-                if (settings[key]) {
-                    element.style.display = 'none';
-                } else {
-                    element.style.display = '';
-                }
-            }
+            applyStyleToElements(elements[key], settings[key]);
         });
     } else {
         // Se a opção principal estiver desativada, remove todos os estilos
-        Object.values(elements).forEach(selector => {
-            const element = document.querySelector(selector);
-            if (element) {
-                element.style.display = '';
-            }
+        Object.values(elements).forEach(selectors => {
+            applyStyleToElements(selectors, false);
         });
     }
 }
