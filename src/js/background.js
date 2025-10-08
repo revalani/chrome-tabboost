@@ -10,9 +10,8 @@ async function getSettings() {
             delayRefreshEnabled: false,
             delayInterval: 1800,
             lastRefreshTime: 0,
-            powerBiFullscreen: false,
+            powerBiEnabled: false,
             chromeless: false,
-            filterPane: false,
             navContentPaneEnabled: false
         }, (items) => {
             resolve(items);
@@ -36,39 +35,49 @@ async function updateIcon() {
 // Lógica principal unificada para o ciclo de troca e atualização
 async function handleTabCycle() {
     const settings = await getSettings();
-    const { forceRefreshEnabled, delayRefreshEnabled, delayInterval, lastRefreshTime } = settings;
+    const { forceRefreshEnabled, delayRefreshEnabled, delayInterval } = settings;
 
-    const allTabs = await chrome.tabs.query({ currentWindow: true });
-    if (allTabs.length <= 1) return;
+    const allWindows = await chrome.windows.getAll({ populate: true, windowTypes: ['normal'] });
 
-    const currentTab = allTabs.find(tab => tab.active);
-    if (!currentTab) return;
-
-    // Etapa 1: Lógica de atualização (se habilitada)
-    if (forceRefreshEnabled) {
-        try {
-            if (delayRefreshEnabled) {
-                // Cenário 3: Atualização com atraso
-                const now = Date.now();
-                if ((now - lastRefreshTime) > (delayInterval * 1000)) {
-                    await chrome.tabs.reload(currentTab.id);
-                    await chrome.storage.sync.set({ lastRefreshTime: now });
-                }
-            } else {
-                // Cenário 2: Atualização imediata
-                await chrome.tabs.reload(currentTab.id);
-            }
-        } catch (error) {
-            console.error(`Falha ao atualizar a aba ${currentTab.id}:`, error);
+    for (const window of allWindows) {
+        const windowTabs = window.tabs;
+        if (!windowTabs || windowTabs.length <= 1) {
+            continue; // Skip if no tabs or only one tab
         }
-    }
 
-    // Etapa 2: Mudar para a próxima aba
-    const nextTabIndex = (currentTab.index + 1) % allTabs.length;
-    const nextTab = allTabs.find(tab => tab.index === nextTabIndex) || allTabs[0];
+        const currentTab = windowTabs.find(tab => tab.active);
+        if (!currentTab) {
+            continue; // Skip if no active tab in this window
+        }
 
-    if (nextTab && nextTab.id !== currentTab.id) {
-        await chrome.tabs.update(nextTab.id, { active: true });
+        // Etapa 1: Lógica de atualização (se habilitada)
+        if (forceRefreshEnabled) {
+            try {
+                if (delayRefreshEnabled) {
+                    const { lastRefreshTime } = await getSettings(); // Get latest time
+                    const now = Date.now();
+                    if ((now - lastRefreshTime) > (delayInterval * 1000)) {
+                        await chrome.tabs.reload(currentTab.id);
+                        await chrome.storage.sync.set({ lastRefreshTime: now }); // Update time after refresh
+                    }
+                } else {
+                    await chrome.tabs.reload(currentTab.id);
+                }
+            } catch (error) {
+                // Ignore errors from trying to reload special pages (e.g., chrome://)
+                if (!error.message.includes('Cannot access a chrome:// URL') && !error.message.includes('No tab with id')) {
+                     console.error(`Falha ao atualizar a aba ${currentTab.id} na janela ${window.id}:`, error);
+                }
+            }
+        }
+
+        // Etapa 2: Mudar para a próxima aba
+        const nextTabIndex = (currentTab.index + 1) % windowTabs.length;
+        const nextTab = windowTabs.find(tab => tab.index === nextTabIndex) || windowTabs[0];
+
+        if (nextTab && nextTab.id !== currentTab.id) {
+            await chrome.tabs.update(nextTab.id, { active: true });
+        }
     }
 }
 
@@ -111,9 +120,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 async function handlePowerBiUrlParams(changedSettings) {
     const urlSettingKeys = [
         'chromeless',
-        'filterPane',
         'navContentPaneEnabled',
-        'powerBiFullscreen'
+        'powerBiEnabled'
     ];
 
     if (!urlSettingKeys.some(key => changedSettings.hasOwnProperty(key))) {
@@ -130,7 +138,6 @@ async function handlePowerBiUrlParams(changedSettings) {
 
     const paramConfig = {
         chromeless: ['chromeless', '1'],
-        filterPane: ['filterPaneEnabled', 'false'],
         navContentPaneEnabled: ['navContentPaneEnabled', 'false']
     };
 
@@ -138,7 +145,7 @@ async function handlePowerBiUrlParams(changedSettings) {
     Object.values(paramConfig).forEach(([paramName]) => url.searchParams.delete(paramName));
 
     // Se o interruptor principal estiver ligado, adiciona os parâmetros para as opções ativadas
-    if (settings.powerBiFullscreen) {
+    if (settings.powerBiEnabled) {
         Object.keys(paramConfig).forEach(settingKey => {
             if (settings[settingKey]) {
                 const [paramName, paramValue] = paramConfig[settingKey];

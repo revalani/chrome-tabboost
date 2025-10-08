@@ -148,7 +148,7 @@
                 <div class="flex-container">
                     <span class="label-text">Power BI</span>
                     <label class="switch">
-                        <input type="checkbox" id="powerBiFullscreen">
+                        <input type="checkbox" id="powerBiEnabled">
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -175,7 +175,7 @@
                         <span class="slider"></span>
                     </label>
                 </div>
-                 <div class="flex-container">
+                <div class="flex-container">
                     <span class="label-text">Painel de Filtros</span>
                     <label class="switch">
                         <input type="checkbox" id="filterPane">
@@ -189,26 +189,26 @@
                         <span class="slider"></span>
                     </label>
                 </div>
+            </div>
+        </details>
 
-                <details class="sub-details">
-                    <summary class="label-text">Fullscreen</summary>
-                    <div class="sub-options">
-                        <div class="flex-container">
-                            <span class="label-text">Sem bordas (chromeless)</span>
-                            <label class="switch">
-                                <input type="checkbox" id="chromeless">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                        <div class="flex-container">
-                            <span class="label-text">Painel de navegação</span>
-                            <label class="switch">
-                                <input type="checkbox" id="navContentPaneEnabled">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                    </div>
-                </details>
+        <details id="fullscreenDetails">
+            <summary class="label-text">Fullscreen</summary>
+            <div class="sub-options" id="fullscreenOptions">
+                <div class="flex-container">
+                    <span class="label-text">Sem bordas (chromeless)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="chromeless">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="flex-container">
+                    <span class="label-text">Painel de navegação</span>
+                    <label class="switch">
+                        <input type="checkbox" id="navContentPaneEnabled">
+                        <span class="slider"></span>
+                    </label>
+                </div>
             </div>
         </details>
     </div>

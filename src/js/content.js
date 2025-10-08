@@ -11,7 +11,7 @@ function updateStyles(settings) {
 
     let css = '';
 
-    if (settings.powerBiFullscreen) {
+    if (settings.powerBiEnabled) {
         const rules = {
             topBar: `
                 top-bar,
@@ -39,7 +39,8 @@ function updateStyles(settings) {
                 }
             `,
             statusBar: `
-                pbi-status-bar {
+                pbi-status-bar,
+                exploration-fullscreen-navigation {
                     display: none !important;
                 }
                 .explorationContainer .exploreCanvasWithFullScreenComponent .exploreCanvas {
@@ -62,8 +63,8 @@ function updateStyles(settings) {
 // Função para carregar as configurações e aplicar os estilos
 function loadAndApplyStyles() {
     const settingKeys = [
-        'powerBiFullscreen', 'topBar', 'reportMenu', 'reportPages',
-        'filterPane', 'statusBar', 'chromeless', 'navContentPaneEnabled'
+        'powerBiEnabled', 'topBar', 'reportMenu', 'reportPages',
+        'filterPane', 'statusBar'
     ];
 
     chrome.storage.sync.get(settingKeys, (settings) => {

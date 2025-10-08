@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Elementos da UI
+    // UI Elements
     const isEnabled = document.getElementById('isEnabled');
     const mainInterval = document.getElementById('mainInterval');
     const forceRefreshEnabled = document.getElementById('forceRefreshEnabled');
@@ -7,16 +7,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const delayRefreshEnabled = document.getElementById('delayRefreshEnabled');
     const delayIntervalGroup = document.getElementById('delayIntervalGroup');
 
-    const powerBiFullscreen = document.getElementById('powerBiFullscreen');
+    const powerBiEnabled = document.getElementById('powerBiEnabled');
     const powerBiDetails = document.getElementById('powerBiDetails');
     const powerBiOptions = document.getElementById('powerBiOptions');
 
-    const powerBiCheckboxes = [
-        'topBar', 'reportMenu', 'reportPages', 'filterPane', 'statusBar',
+    const fullscreenDetails = document.getElementById('fullscreenDetails');
+
+    const allCheckboxes = [
+        'powerBiEnabled', 'topBar', 'reportMenu', 'reportPages', 'filterPane', 'statusBar',
         'chromeless', 'navContentPaneEnabled'
     ];
 
-    // Função para salvar todas as configurações
+    // --- Functions ---
+
     function saveOptions() {
         const settings = {
             isEnabled: isEnabled.checked,
@@ -24,12 +27,15 @@ document.addEventListener('DOMContentLoaded', () => {
             forceRefreshEnabled: forceRefreshEnabled.checked,
             delayRefreshEnabled: delayRefreshEnabled.checked,
             delayInterval: parseInt(document.getElementById('delayInterval').value, 10) || 1800,
-            powerBiFullscreen: powerBiFullscreen.checked,
-            powerBiDetailsOpen: powerBiDetails.open
+            powerBiDetailsOpen: powerBiDetails.open,
+            fullscreenDetailsOpen: fullscreenDetails.open
         };
 
-        powerBiCheckboxes.forEach(id => {
-            settings[id] = document.getElementById(id).checked;
+        allCheckboxes.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                settings[id] = element.checked;
+            }
         });
 
         chrome.storage.sync.set(settings, () => {
@@ -41,7 +47,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Função para carregar todas as configurações
     function restoreOptions() {
         const defaultSettings = {
             isEnabled: false,
@@ -49,13 +54,12 @@ document.addEventListener('DOMContentLoaded', () => {
             forceRefreshEnabled: false,
             delayRefreshEnabled: false,
             delayInterval: 1800,
-            powerBiFullscreen: false,
-            powerBiDetailsOpen: false
+            powerBiDetailsOpen: false,
+            fullscreenDetailsOpen: false,
+            powerBiEnabled: false,
+            topBar: false, reportMenu: false, reportPages: false, filterPane: false, statusBar: false,
+            chromeless: false, navContentPaneEnabled: false
         };
-
-        powerBiCheckboxes.forEach(id => {
-            defaultSettings[id] = false;
-        });
 
         chrome.storage.sync.get(defaultSettings, (items) => {
             isEnabled.checked = items.isEnabled;
@@ -63,64 +67,55 @@ document.addEventListener('DOMContentLoaded', () => {
             forceRefreshEnabled.checked = items.forceRefreshEnabled;
             delayRefreshEnabled.checked = items.delayRefreshEnabled;
             document.getElementById('delayInterval').value = items.delayInterval;
-            powerBiFullscreen.checked = items.powerBiFullscreen;
-            powerBiDetails.open = items.powerBiDetailsOpen;
 
-            powerBiCheckboxes.forEach(id => {
-                document.getElementById(id).checked = items[id];
+            powerBiDetails.open = items.powerBiDetailsOpen;
+            fullscreenDetails.open = items.fullscreenDetailsOpen;
+
+            allCheckboxes.forEach(id => {
+                 const element = document.getElementById(id);
+                if (element) {
+                    element.checked = items[id];
+                }
             });
 
             updateUIVisibility();
         });
     }
 
-    // Função única para controlar toda a lógica de visibilidade da UI
     function updateUIVisibility() {
-        if (forceRefreshEnabled.checked) {
-            delayOptions.classList.remove('disabled');
-        } else {
-            delayOptions.classList.add('disabled');
-        }
+        // Delay refresh options
+        delayOptions.classList.toggle('disabled', !forceRefreshEnabled.checked);
+        delayIntervalGroup.style.display = (forceRefreshEnabled.checked && delayRefreshEnabled.checked) ? 'block' : 'none';
 
-        if (forceRefreshEnabled.checked && delayRefreshEnabled.checked) {
-            delayIntervalGroup.style.display = 'block';
-        } else {
-            delayIntervalGroup.style.display = 'none';
-        }
-
-        if (powerBiFullscreen.checked) {
-            powerBiOptions.classList.remove('disabled');
-        } else {
-            powerBiOptions.classList.add('disabled');
-            powerBiDetails.open = false; // Recolhe a seção quando desabilitada
+        // Power BI options
+        powerBiOptions.classList.toggle('disabled', !powerBiEnabled.checked);
+        if (!powerBiEnabled.checked) {
+            powerBiDetails.open = false;
         }
     }
 
+    // --- Initialization & Event Listeners ---
     restoreOptions();
 
-    // Adiciona listeners para salvar e atualizar a UI
-    isEnabled.addEventListener('change', saveOptions);
-    mainInterval.addEventListener('input', saveOptions);
-    document.getElementById('delayInterval').addEventListener('input', saveOptions);
+    // Add listeners to all interactive elements
+    const elementsToListen = [
+        isEnabled, mainInterval, forceRefreshEnabled, delayRefreshEnabled,
+        document.getElementById('delayInterval'),
+        powerBiDetails, fullscreenDetails,
+        ...allCheckboxes.map(id => document.getElementById(id)).filter(Boolean)
+    ];
 
-    forceRefreshEnabled.addEventListener('change', () => {
-        updateUIVisibility();
-        saveOptions();
+    elementsToListen.forEach(element => {
+        let eventType = 'change';
+        if (element.tagName.toLowerCase() === 'details') {
+            eventType = 'toggle';
+        } else if (element.type === 'number') {
+            eventType = 'input';
+        }
+        element.addEventListener(eventType, saveOptions);
     });
 
-    delayRefreshEnabled.addEventListener('change', () => {
-        updateUIVisibility();
-        saveOptions();
-    });
-
-    powerBiFullscreen.addEventListener('change', () => {
-        updateUIVisibility();
-        saveOptions();
-    });
-
-    powerBiDetails.addEventListener('toggle', saveOptions);
-
-    powerBiCheckboxes.forEach(id => {
-        document.getElementById(id).addEventListener('change', saveOptions);
-    });
+    // Add visibility update listeners to master toggles
+    forceRefreshEnabled.addEventListener('change', updateUIVisibility);
+    powerBiEnabled.addEventListener('change', updateUIVisibility);
 });
