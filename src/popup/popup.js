@@ -117,5 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Add visibility update listeners to master toggles
     forceRefreshEnabled.addEventListener('change', updateUIVisibility);
+    delayRefreshEnabled.addEventListener('change', updateUIVisibility);
     powerBiEnabled.addEventListener('change', updateUIVisibility);
 });
