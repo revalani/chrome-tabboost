@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const allCheckboxes = [
         'powerBiEnabled', 'topBar', 'reportMenu', 'reportPages', 'filterPane', 'statusBar',
-        'chromeless', 'navContentPaneEnabled'
+        'chromeless', 'navContentPaneEnabled', 'allWindows'
     ];
 
     // --- Functions ---
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
             fullscreenDetailsOpen: false,
             powerBiEnabled: false,
             topBar: false, reportMenu: false, reportPages: false, filterPane: false, statusBar: false,
-            chromeless: false, navContentPaneEnabled: false
+            chromeless: false, navContentPaneEnabled: false, allWindows: false
         };
 
         chrome.storage.sync.get(defaultSettings, (items) => {

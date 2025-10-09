@@ -12,7 +12,8 @@ async function getSettings() {
             lastRefreshTime: 0,
             powerBiEnabled: false,
             chromeless: false,
-            navContentPaneEnabled: false
+            navContentPaneEnabled: false,
+            allWindows: false
         }, (items) => {
             resolve(items);
         });
@@ -32,52 +33,62 @@ async function updateIcon() {
     }
 }
 
-// Lógica principal unificada para o ciclo de troca e atualização
 async function handleTabCycle() {
     const settings = await getSettings();
-    const { forceRefreshEnabled, delayRefreshEnabled, delayInterval } = settings;
+    const { allWindows, forceRefreshEnabled, delayRefreshEnabled, delayInterval, lastRefreshTime } = settings;
 
-    const allWindows = await chrome.windows.getAll({ populate: true, windowTypes: ['normal'] });
-
-    for (const window of allWindows) {
-        const windowTabs = window.tabs;
-        if (!windowTabs || windowTabs.length <= 1) {
-            continue; // Skip if no tabs or only one tab
+    // Decide once if a delayed refresh is due
+    let aRefreshIsDue = false;
+    const now = Date.now();
+    if (forceRefreshEnabled && delayRefreshEnabled) {
+        if ((now - lastRefreshTime) > (delayInterval * 1000)) {
+            aRefreshIsDue = true;
         }
+    }
 
-        const currentTab = windowTabs.find(tab => tab.active);
-        if (!currentTab) {
-            continue; // Skip if no active tab in this window
-        }
+    const processWindow = async (tabs) => {
+        if (!tabs || tabs.length <= 1) return;
+        const currentTab = tabs.find(tab => tab.active);
+        if (!currentTab) return;
 
-        // Etapa 1: Lógica de atualização (se habilitada)
+        // Step 1: Refresh logic
         if (forceRefreshEnabled) {
             try {
                 if (delayRefreshEnabled) {
-                    const { lastRefreshTime } = await getSettings(); // Get latest time
-                    const now = Date.now();
-                    if ((now - lastRefreshTime) > (delayInterval * 1000)) {
+                    if (aRefreshIsDue) {
                         await chrome.tabs.reload(currentTab.id);
-                        await chrome.storage.sync.set({ lastRefreshTime: now }); // Update time after refresh
                     }
-                } else {
+                } else { // Immediate refresh
                     await chrome.tabs.reload(currentTab.id);
                 }
             } catch (error) {
-                // Ignore errors from trying to reload special pages (e.g., chrome://)
                 if (!error.message.includes('Cannot access a chrome:// URL') && !error.message.includes('No tab with id')) {
-                     console.error(`Falha ao atualizar a aba ${currentTab.id} na janela ${window.id}:`, error);
+                    console.error(`Failed to reload tab ${currentTab.id}:`, error);
                 }
             }
         }
 
-        // Etapa 2: Mudar para a próxima aba
-        const nextTabIndex = (currentTab.index + 1) % windowTabs.length;
-        const nextTab = windowTabs.find(tab => tab.index === nextTabIndex) || windowTabs[0];
-
+        // Step 2: Switch to the next tab
+        const nextTabIndex = (currentTab.index + 1) % tabs.length;
+        const nextTab = tabs.find(tab => tab.index === nextTabIndex) || tabs[0];
         if (nextTab && nextTab.id !== currentTab.id) {
             await chrome.tabs.update(nextTab.id, { active: true });
         }
+    };
+
+    if (allWindows) {
+        const allBrowserWindows = await chrome.windows.getAll({ populate: true, windowTypes: ['normal'] });
+        for (const bWindow of allBrowserWindows) {
+            await processWindow(bWindow.tabs);
+        }
+    } else {
+        const currentWindowTabs = await chrome.tabs.query({ currentWindow: true });
+        await processWindow(currentWindowTabs);
+    }
+
+    // Update the refresh time ONCE after all windows have been processed.
+    if (aRefreshIsDue) {
+        await chrome.storage.sync.set({ lastRefreshTime: now });
     }
 }
 
